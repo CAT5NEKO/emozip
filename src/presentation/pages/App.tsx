@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
-import { FileImage, LoaderCircle, RotateCcw } from "lucide-react";
+import { ChevronRight, FileImage, LoaderCircle, RotateCcw } from "lucide-react";
 import { DropZone } from "../components/DropZone.tsx";
 import { EmojiTable } from "../components/EmojiTable.tsx";
 import { SettingsSidebar } from "../components/SettingsSidebar.tsx";
+import { SettingsDialog } from "../components/SettingsDialog.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog.tsx";
 import {
@@ -32,6 +33,7 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const zipDriver = useMemo(() => new JsZipDriver(), []);
 
@@ -144,8 +146,13 @@ export function App() {
     setIsResetOpen(false);
   };
 
+  const settingsSummary = [
+    settings.commonCategory ? `カテゴリ: ${settings.commonCategory}` : "カテゴリ未設定",
+    settings.commonLicense ? "ライセンス設定済み" : "ライセンス未設定",
+  ].join(" / ");
+
   return (
-    <div className="flex min-h-dvh flex-col bg-neutral-50 text-neutral-900 xl:h-dvh xl:overflow-hidden">
+    <div className="flex h-dvh flex-col overflow-hidden bg-neutral-50 text-neutral-900">
       <header className="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex h-14 w-full max-w-[1680px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -170,8 +177,29 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-4 p-4 sm:p-6 xl:min-h-0 xl:flex-row xl:gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-4 xl:min-h-0">
+      <main className="mx-auto flex w-full max-w-[1680px] min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4 sm:p-6 xl:flex-row xl:gap-6">
+        <SettingsSidebar settings={settings} onSettingsChange={setSettings} />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-4 min-h-0">
+          <button
+            type="button"
+            onClick={() => setIsSettingsOpen(true)}
+            className="flex w-full shrink-0 items-center justify-between gap-4 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-left transition-colors hover:border-neutral-300 xl:hidden"
+          >
+            <span className="flex min-w-0 items-start gap-3">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[10px] font-semibold text-white">
+                1
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-neutral-900">一括設定</span>
+                <span className="mt-0.5 block truncate text-xs text-neutral-500">
+                  {settingsSummary}
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+          </button>
+
           <section className="shrink-0">
             {isLoadingFiles && (
               <div
@@ -213,9 +241,14 @@ export function App() {
             )
           )}
         </div>
-
-        <SettingsSidebar settings={settings} onSettingsChange={setSettings} />
       </main>
+
+      <SettingsDialog
+        open={isSettingsOpen}
+        onOpenChange={setIsSettingsOpen}
+        settings={settings}
+        onSettingsChange={setSettings}
+      />
 
       <ConfirmDialog
         open={isResetOpen}
