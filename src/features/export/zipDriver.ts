@@ -1,6 +1,9 @@
 import JSZip from "jszip";
-import type { MetaJson } from "../../shared/types/emoji.ts";
-import type { ZipExporterDriver } from "../../domain/zip/zip-exporter-driver.ts";
+import type { MetaJson } from "../../shared/emoji/types.ts";
+
+export interface ZipExporterDriver {
+  export(metaJson: MetaJson, imageFiles: Map<string, File>): Promise<Blob>;
+}
 
 export class JsZipDriver implements ZipExporterDriver {
   public async export(metaJson: MetaJson, imageFiles: Map<string, File>): Promise<Blob> {

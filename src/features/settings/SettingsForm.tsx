@@ -1,7 +1,7 @@
 import { useId } from "react";
-import type { AppSettings } from "../../shared/types/emoji.ts";
-import { ToggleSwitch } from "./ui/ToggleSwitch.tsx";
-import { cn } from "../lib/cn.ts";
+import type { AppSettings } from "../../shared/emoji/types.ts";
+import { ToggleSwitch } from "../../shared/ui/ToggleSwitch.tsx";
+import { cn } from "../../shared/lib/cn.ts";
 
 type SettingsFormProps = {
   settings: AppSettings;

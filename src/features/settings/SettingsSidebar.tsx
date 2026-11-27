@@ -1,4 +1,4 @@
-import type { AppSettings } from "../../shared/types/emoji.ts";
+import type { AppSettings } from "../../shared/emoji/types.ts";
 import { SettingsForm } from "./SettingsForm.tsx";
 
 type SettingsSidebarProps = {

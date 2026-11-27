@@ -1,10 +1,12 @@
-import type { EmojiRecord, MetaJson } from "../../shared/types/emoji.ts";
-import type { ZipExporterDriver } from "../../domain/zip/zip-exporter-driver.ts";
-import { convertToMetaJsonEmoji } from "../../domain/emoji/emoji-domain-service.ts";
+import type { EmojiRecord, MetaJson } from "../../shared/emoji/types.ts";
+import { convertToMetaJsonEmoji } from "../../shared/emoji/emoji.ts";
+import type { ZipExporterDriver } from "./zipDriver.ts";
 
 function getExtension(fileName: string): string {
   const lastDotIndex = fileName.lastIndexOf(".");
-  if (lastDotIndex === -1) return "";
+  if (lastDotIndex === -1) {
+    return "";
+  }
   return fileName.slice(lastDotIndex);
 }
 

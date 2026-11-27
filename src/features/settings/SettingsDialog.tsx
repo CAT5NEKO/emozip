@@ -2,8 +2,8 @@ import { useId } from "react";
 import * as dialog from "@zag-js/dialog";
 import { Portal, normalizeProps, useMachine } from "@zag-js/react";
 import { X } from "lucide-react";
-import type { AppSettings } from "../../shared/types/emoji.ts";
-import { Button } from "./ui/Button.tsx";
+import type { AppSettings } from "../../shared/emoji/types.ts";
+import { Button } from "../../shared/ui/Button.tsx";
 import { SettingsForm } from "./SettingsForm.tsx";
 
 type SettingsDialogProps = {

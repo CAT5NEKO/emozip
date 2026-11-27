@@ -1,7 +1,7 @@
 import { useId } from "react";
 import * as zagSwitch from "@zag-js/switch";
 import { normalizeProps, useMachine } from "@zag-js/react";
-import { cn } from "../../lib/cn.ts";
+import { cn } from "../lib/cn.ts";
 
 type ToggleSwitchProps = {
   checked: boolean;

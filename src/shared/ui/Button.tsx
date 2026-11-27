@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
-import { cn } from "../../lib/cn.ts";
+import { cn } from "../lib/cn.ts";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerSolid";
 type ButtonSize = "sm" | "md" | "icon";
