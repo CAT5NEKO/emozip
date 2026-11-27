@@ -10,15 +10,16 @@ const ALLOWED_CHAR_PATTERN = /[^a-z0-9_]/g;
 const MULTIPLE_UNDERSCORE_PATTERN = /_+/g;
 const LEADING_TRAILING_UNDERSCORE_PATTERN = /^_+|_+$/g;
 
-function generateRecordId(): string {
-  return crypto.randomUUID();
-}
-
 export function stripFileExtension(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, "");
 }
 
-export function formatToMisskeyEmojiName(rawName: string): string {
+export function fileExtension(fileName: string): string {
+  const lastDotIndex = fileName.lastIndexOf(".");
+  return lastDotIndex === -1 ? "" : fileName.slice(lastDotIndex);
+}
+
+export function formatEmojiName(rawName: string): string {
   const romanized = toRomaji(rawName);
   const lowercased = romanized.toLowerCase();
   const spacesReplaced = lowercased.replace(/[\s\-．。、・]/g, "_");
@@ -27,11 +28,11 @@ export function formatToMisskeyEmojiName(rawName: string): string {
   return normalized.replace(LEADING_TRAILING_UNDERSCORE_PATTERN, "");
 }
 
-export function buildFormattedNameFromFile(file: File): string {
-  return formatToMisskeyEmojiName(stripFileExtension(file.name));
+export function buildEmojiNameFromFile(file: File): string {
+  return formatEmojiName(stripFileExtension(file.name));
 }
 
-export function generateAliasForName(name: string, settings: AliasGenerationSettings): string[] {
+export function generateAliases(name: string, settings: AliasGenerationSettings): string[] {
   if (!settings.enabled) {
     return [];
   }
@@ -51,53 +52,38 @@ export function generateAliasForName(name: string, settings: AliasGenerationSett
   return [];
 }
 
-export function buildEmojiRecordFromFile(file: File, settings: AppSettings): EmojiRecord {
-  const formattedName = buildFormattedNameFromFile(file);
-  const imagePreviewUrl = URL.createObjectURL(file);
-  const aliases = generateAliasForName(formattedName, settings.aliasGeneration);
+export function buildEmojiRecord(file: File, settings: AppSettings): EmojiRecord {
+  const emojiName = buildEmojiNameFromFile(file);
 
   return {
-    id: generateRecordId(),
+    id: crypto.randomUUID(),
     fileName: file.name,
-    formattedName,
+    emojiName,
     category: settings.commonCategory,
-    aliases,
+    aliases: generateAliases(emojiName, settings.aliasGeneration),
     isSensitive: false,
     localOnly: false,
     license: settings.commonLicense || null,
     imageFile: file,
-    imagePreviewUrl,
+    imagePreviewUrl: URL.createObjectURL(file),
   };
 }
 
-export async function buildEmojiRecordsFromFiles(
-  files: File[],
-  settings: AppSettings,
-): Promise<EmojiRecord[]> {
-  return Promise.resolve(files.map((file) => buildEmojiRecordFromFile(file, settings)));
+export function buildEmojiRecords(files: File[], settings: AppSettings): EmojiRecord[] {
+  return files.map((file) => buildEmojiRecord(file, settings));
 }
 
-export function revokeEmojiRecordPreviewUrl(record: EmojiRecord): void {
-  if (!record.imagePreviewUrl) {
-    return;
+export function revokePreviewUrl(record: EmojiRecord): void {
+  if (record.imagePreviewUrl) {
+    URL.revokeObjectURL(record.imagePreviewUrl);
   }
-  URL.revokeObjectURL(record.imagePreviewUrl);
 }
 
-function extractExtension(fileName: string): string {
-  const lastDotIndex = fileName.lastIndexOf(".");
-  if (lastDotIndex === -1) {
-    return "";
-  }
-  return fileName.slice(lastDotIndex);
-}
-
-export function convertToMetaJsonEmoji(record: EmojiRecord): MetaJsonEmoji {
-  const extension = extractExtension(record.fileName);
-  const fileNameInZip = `${record.formattedName}${extension}`;
+export function toMetaEmoji(record: EmojiRecord): MetaJsonEmoji {
+  const fileNameInZip = `${record.emojiName}${fileExtension(record.fileName)}`;
 
   const emojiData: MetaJsonEmoji["emoji"] = {
-    name: record.formattedName,
+    name: record.emojiName,
     category: record.category,
     aliases: record.aliases,
     license: record.license || "",

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { AppSettings } from "../../shared/emoji/types.ts";
 import { SettingsForm } from "./SettingsForm.tsx";
 
@@ -6,7 +7,10 @@ type SettingsSidebarProps = {
   onSettingsChange: (settings: AppSettings) => void;
 };
 
-export function SettingsSidebar({ settings, onSettingsChange }: SettingsSidebarProps) {
+export const SettingsSidebar = memo(function SettingsSidebar({
+  settings,
+  onSettingsChange,
+}: SettingsSidebarProps) {
   return (
     <aside className="hidden w-72 shrink-0 overflow-y-auto rounded-lg border border-neutral-200 bg-white xl:block 2xl:w-80">
       <div className="border-b border-neutral-200 px-4 py-3">
@@ -23,4 +27,4 @@ export function SettingsSidebar({ settings, onSettingsChange }: SettingsSidebarP
       </div>
     </aside>
   );
-}
+});

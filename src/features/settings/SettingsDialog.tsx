@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import * as dialog from "@zag-js/dialog";
 import { Portal, normalizeProps, useMachine } from "@zag-js/react";
 import { X } from "lucide-react";
@@ -13,7 +13,7 @@ type SettingsDialogProps = {
   onSettingsChange: (settings: AppSettings) => void;
 };
 
-export function SettingsDialog({
+export const SettingsDialog = memo(function SettingsDialog({
   open,
   onOpenChange,
   settings,
@@ -77,4 +77,4 @@ export function SettingsDialog({
       </div>
     </Portal>
   );
-}
+});

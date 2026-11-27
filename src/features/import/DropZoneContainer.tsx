@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent, type InputHTMLAttributes } from "react";
+import { memo, useRef, useState, type ChangeEvent, type DragEvent, type InputHTMLAttributes } from "react";
 import { DropZonePresenter } from "./DropZonePresenter.tsx";
 import { ACCEPTED_EXTENSIONS, isAcceptedImageFile, readFilesFromDataTransfer } from "./readDroppedFiles.ts";
 
@@ -11,7 +11,9 @@ type DropZoneContainerProps = {
   onFilesDropped: (files: File[]) => void;
 };
 
-export function DropZoneContainer({ onFilesDropped }: DropZoneContainerProps) {
+export const DropZoneContainer = memo(function DropZoneContainer({
+  onFilesDropped,
+}: DropZoneContainerProps) {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -85,4 +87,4 @@ export function DropZoneContainer({ onFilesDropped }: DropZoneContainerProps) {
       />
     </>
   );
-}
+});

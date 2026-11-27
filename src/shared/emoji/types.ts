@@ -1,7 +1,7 @@
 export type EmojiRecord = {
   id: string;
   fileName: string;
-  formattedName: string;
+  emojiName: string;
   category: string;
   aliases: string[];
   isSensitive: boolean;

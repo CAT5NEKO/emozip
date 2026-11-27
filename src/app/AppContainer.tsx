@@ -1,17 +1,12 @@
-import { useState, useMemo } from "react";
+import { useCallback, useState } from "react";
 import { DropZoneContainer } from "../features/import/DropZoneContainer.tsx";
 import { EmojiListContainer } from "../features/emoji-list/EmojiListContainer.tsx";
 import { SettingsSidebar } from "../features/settings/SettingsSidebar.tsx";
 import { SettingsDialog } from "../features/settings/SettingsDialog.tsx";
 import { ConfirmDialog } from "../shared/ui/ConfirmDialog.tsx";
 import { AppPresenter } from "./AppPresenter.tsx";
-import {
-  buildEmojiRecordsFromFiles,
-  generateAliasForName,
-  revokeEmojiRecordPreviewUrl,
-} from "../shared/emoji/emoji.ts";
-import { exportSelectedRecordsAsZip, triggerZipDownload } from "../features/export/exportZip.ts";
-import { JsZipDriver } from "../features/export/zipDriver.ts";
+import { buildEmojiRecords, generateAliases, revokePreviewUrl } from "../shared/emoji/emoji.ts";
+import { downloadZip, exportRecordsAsZip } from "../features/export/exportZip.ts";
 import type { AppSettings, EmojiRecord } from "../shared/emoji/types.ts";
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -31,24 +26,25 @@ export function AppContainer() {
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const zipDriver = useMemo(() => new JsZipDriver(), []);
+  const addFiles = useCallback(
+    async (files: File[]) => {
+      setIsLoadingFiles(true);
+      try {
+        const newRecords = buildEmojiRecords(files, settings);
+        setRecords((prev) => [...prev, ...newRecords]);
+        setSelectedIds((prev) => {
+          const next = new Set(prev);
+          newRecords.forEach((record) => next.add(record.id));
+          return next;
+        });
+      } finally {
+        setIsLoadingFiles(false);
+      }
+    },
+    [settings],
+  );
 
-  const handleFilesDropped = async (files: File[]) => {
-    setIsLoadingFiles(true);
-    try {
-      const newRecords = await buildEmojiRecordsFromFiles(files, settings);
-      setRecords((prev) => [...prev, ...newRecords]);
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        newRecords.forEach((record) => next.add(record.id));
-        return next;
-      });
-    } finally {
-      setIsLoadingFiles(false);
-    }
-  };
-
-  const handleSelectionChange = (id: string, selected: boolean) => {
+  const toggleSelection = useCallback((id: string, selected: boolean) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (selected) {
@@ -58,38 +54,43 @@ export function AppContainer() {
       }
       return next;
     });
-  };
+  }, []);
 
-  const handleSelectAll = (selected: boolean) => {
-    if (!selected) {
-      setSelectedIds(new Set());
-      return;
-    }
-    setSelectedIds(new Set(records.map((record) => record.id)));
-  };
+  const selectAll = useCallback(
+    (selected: boolean) => {
+      if (!selected) {
+        setSelectedIds(new Set());
+        return;
+      }
+      setSelectedIds(new Set(records.map((record) => record.id)));
+    },
+    [records],
+  );
 
-  const handleRecordChange = (updated: EmojiRecord) => {
+  const updateRecord = useCallback((updated: EmojiRecord) => {
     setRecords((prev) => prev.map((record) => (record.id === updated.id ? updated : record)));
-  };
+  }, []);
 
-  const handleDeleteRecord = (id: string) => {
-    const record = records.find((item) => item.id === id);
-    if (record) {
-      revokeEmojiRecordPreviewUrl(record);
-    }
-    setRecords((prev) => prev.filter((item) => item.id !== id));
+  const deleteRecord = useCallback((id: string) => {
+    setRecords((prev) => {
+      const record = prev.find((item) => item.id === id);
+      if (record) {
+        revokePreviewUrl(record);
+      }
+      return prev.filter((item) => item.id !== id);
+    });
     setSelectedIds((prev) => {
       const next = new Set(prev);
       next.delete(id);
       return next;
     });
-  };
+  }, []);
 
-  const handleExportSingle = async (record: EmojiRecord) => {
+  const exportOne = useCallback(async (record: EmojiRecord) => {
     setExportingIds((prev) => new Set(prev).add(record.id));
     try {
-      const blob = await exportSelectedRecordsAsZip([record], zipDriver);
-      triggerZipDownload(blob, `${record.formattedName}.zip`);
+      const blob = await exportRecordsAsZip([record]);
+      downloadZip(blob, `${record.emojiName}.zip`);
     } finally {
       setExportingIds((prev) => {
         const next = new Set(prev);
@@ -97,50 +98,50 @@ export function AppContainer() {
         return next;
       });
     }
-  };
+  }, []);
 
-  const handleExportSelected = async () => {
-    const targetRecords = records.filter((record) => selectedIds.has(record.id));
-    if (targetRecords.length === 0) {
+  const exportSelected = useCallback(async () => {
+    const targets = records.filter((record) => selectedIds.has(record.id));
+    if (targets.length === 0) {
       return;
     }
 
-    const allIds = targetRecords.map((record) => record.id);
-    setExportingIds(new Set(allIds));
+    setExportingIds(new Set(targets.map((record) => record.id)));
     try {
-      const blob = await exportSelectedRecordsAsZip(targetRecords, zipDriver);
-      triggerZipDownload(blob, "misskey-emojis.zip");
+      const blob = await exportRecordsAsZip(targets);
+      downloadZip(blob, "misskey-emojis.zip");
     } finally {
       setExportingIds(new Set());
     }
-  };
+  }, [records, selectedIds]);
 
-  const handleRetryAliases = () => {
+  const retryAliases = useCallback(() => {
     if (selectedIds.size === 0) {
       return;
     }
 
-    const updatedRecords = records.map((record) => {
-      if (!selectedIds.has(record.id)) {
-        return record;
-      }
-      const newAliases = generateAliasForName(record.formattedName, settings.aliasGeneration);
-      return { ...record, aliases: newAliases };
-    });
-    setRecords(updatedRecords);
-  };
+    setRecords((prev) =>
+      prev.map((record) => {
+        if (!selectedIds.has(record.id)) {
+          return record;
+        }
+        const aliases = generateAliases(record.emojiName, settings.aliasGeneration);
+        return { ...record, aliases };
+      }),
+    );
+  }, [selectedIds, settings.aliasGeneration]);
 
-  const handleReset = () => {
+  const reset = useCallback(() => {
     if (records.length === 0) {
       return;
     }
-    records.forEach(revokeEmojiRecordPreviewUrl);
+    records.forEach(revokePreviewUrl);
     setRecords([]);
     setSelectedIds(new Set());
     setExportingIds(new Set());
     setSettings(DEFAULT_SETTINGS);
     setIsResetOpen(false);
-  };
+  }, [records]);
 
   const settingsSummary = [
     settings.commonCategory ? `カテゴリ: ${settings.commonCategory}` : "カテゴリ未設定",
@@ -153,13 +154,13 @@ export function AppContainer() {
       selectedIds={selectedIds}
       exportingIds={exportingIds}
       aliasGenerationEnabled={settings.aliasGeneration.enabled}
-      onSelectionChange={handleSelectionChange}
-      onSelectAll={handleSelectAll}
-      onRecordChange={handleRecordChange}
-      onDeleteRecord={handleDeleteRecord}
-      onExportSingle={handleExportSingle}
-      onExportSelected={handleExportSelected}
-      onRetryAliases={handleRetryAliases}
+      onSelectionChange={toggleSelection}
+      onSelectAll={selectAll}
+      onRecordChange={updateRecord}
+      onDeleteRecord={deleteRecord}
+      onExportSingle={exportOne}
+      onExportSelected={exportSelected}
+      onRetryAliases={retryAliases}
     />
   ) : null;
 
@@ -168,7 +169,7 @@ export function AppContainer() {
       settingsSidebar={<SettingsSidebar settings={settings} onSettingsChange={setSettings} />}
       settingsSummary={settingsSummary}
       onOpenSettings={() => setIsSettingsOpen(true)}
-      dropZone={<DropZoneContainer onFilesDropped={handleFilesDropped} />}
+      dropZone={<DropZoneContainer onFilesDropped={addFiles} />}
       isLoadingFiles={isLoadingFiles}
       list={list}
       showEmpty={records.length === 0 && !isLoadingFiles}
@@ -189,7 +190,7 @@ export function AppContainer() {
           title="すべてのデータを初期化しますか？"
           description="取り込んだ画像、編集内容、設定はすべて削除されます。この操作は取り消せません。"
           confirmLabel="初期化する"
-          onConfirm={handleReset}
+          onConfirm={reset}
         />
       }
     />

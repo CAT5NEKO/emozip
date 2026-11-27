@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Download, LoaderCircle, Trash2 } from "lucide-react";
 import type { EmojiRecord } from "../../shared/emoji/types.ts";
 import { buttonStyles } from "../../shared/ui/Button.tsx";
@@ -20,7 +21,7 @@ type EmojiRowProps = {
   onExportSingle: (record: EmojiRecord) => void;
 };
 
-export function EmojiRow({
+export const EmojiRow = memo(function EmojiRow({
   record,
   isSelected,
   isExporting,
@@ -41,7 +42,7 @@ export function EmojiRow({
             type="checkbox"
             checked={isSelected}
             onChange={(event) => onSelectionChange(record.id, event.target.checked)}
-            aria-label={`${record.formattedName}を選択`}
+            aria-label={`${record.emojiName}を選択`}
             className="h-4 w-4 cursor-pointer accent-neutral-900"
           />
         </div>
@@ -51,7 +52,7 @@ export function EmojiRow({
           <div className="flex h-8 w-8 items-center justify-center rounded border border-neutral-200 bg-neutral-50 p-0.5">
             <img
               src={record.imagePreviewUrl}
-              alt={record.formattedName}
+              alt={record.emojiName}
               className="h-full w-full object-contain"
             />
           </div>
@@ -60,8 +61,8 @@ export function EmojiRow({
       <td className={cn(CELL_STYLES, "min-w-[160px]")}>
         <input
           type="text"
-          value={record.formattedName}
-          onChange={(event) => updateField("formattedName", event.target.value)}
+          value={record.emojiName}
+          onChange={(event) => updateField("emojiName", event.target.value)}
           aria-label="絵文字名"
           className={cn(INPUT_STYLES, "font-mono")}
         />
@@ -154,4 +155,4 @@ export function EmojiRow({
       </td>
     </tr>
   );
-}
+});

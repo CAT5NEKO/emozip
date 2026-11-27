@@ -1,38 +1,27 @@
+import JSZip from "jszip";
 import type { EmojiRecord, MetaJson } from "../../shared/emoji/types.ts";
-import { convertToMetaJsonEmoji } from "../../shared/emoji/emoji.ts";
-import type { ZipExporterDriver } from "./zipDriver.ts";
-
-function getExtension(fileName: string): string {
-  const lastDotIndex = fileName.lastIndexOf(".");
-  if (lastDotIndex === -1) {
-    return "";
-  }
-  return fileName.slice(lastDotIndex);
-}
+import { fileExtension, toMetaEmoji } from "../../shared/emoji/emoji.ts";
 
 function buildMetaJson(records: EmojiRecord[]): MetaJson {
   return {
-    emojis: records.map(convertToMetaJsonEmoji),
+    emojis: records.map(toMetaEmoji),
   };
 }
 
-export async function exportSelectedRecordsAsZip(
-  records: EmojiRecord[],
-  zipExporter: ZipExporterDriver,
-): Promise<Blob> {
-  const metaJson = buildMetaJson(records);
+export async function exportRecordsAsZip(records: EmojiRecord[]): Promise<Blob> {
+  const zip = new JSZip();
 
-  const imageFiles = new Map<string, File>(
-    records.map((record) => [
-      `${record.formattedName}${getExtension(record.fileName)}`,
-      record.imageFile,
-    ]),
-  );
+  zip.file("meta.json", JSON.stringify(buildMetaJson(records), null, 2));
 
-  return zipExporter.export(metaJson, imageFiles);
+  for (const record of records) {
+    const arrayBuffer = await record.imageFile.arrayBuffer();
+    zip.file(`${record.emojiName}${fileExtension(record.fileName)}`, arrayBuffer);
+  }
+
+  return zip.generateAsync({ type: "blob" });
 }
 
-export function triggerZipDownload(blob: Blob, fileName: string): void {
+export function downloadZip(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
