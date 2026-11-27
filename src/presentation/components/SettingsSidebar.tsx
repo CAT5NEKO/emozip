@@ -1,24 +1,41 @@
 import type { AppSettings } from "../../shared/types/emoji.ts";
+import { ToggleSwitch } from "./ui/ToggleSwitch.tsx";
+import { cn } from "../lib/cn.ts";
 
 type SettingsSidebarProps = {
   settings: AppSettings;
   onSettingsChange: (settings: AppSettings) => void;
 };
 
+const FIELD_STYLES =
+  "w-full rounded-md border border-neutral-200 bg-white text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-100";
+
 export function SettingsSidebar({ settings, onSettingsChange }: SettingsSidebarProps) {
   const updateSettings = (partial: Partial<AppSettings>) => {
     onSettingsChange({ ...settings, ...partial });
   };
 
-  return (
-    <aside className="w-80 shrink-0 bg-white border border-gray-300 p-4 self-start sticky top-[69px]">
-      <h2 className="text-sm font-bold text-gray-800 mb-4 border-b border-gray-300 pb-2">
-        一括設定 (新規追加用)
-      </h2>
+  const updateAliasGeneration = (enabled: boolean) => {
+    updateSettings({ aliasGeneration: { ...settings.aliasGeneration, enabled } });
+  };
 
-      <div className="space-y-4">
-        <section>
-          <label htmlFor="common-category" className="block text-xs font-medium text-gray-700 mb-1">
+  return (
+    <aside className="w-full shrink-0 rounded-lg border border-neutral-200 bg-white xl:max-h-full xl:w-72 xl:self-start xl:overflow-y-auto 2xl:w-80">
+      <div className="border-b border-neutral-200 px-4 py-3">
+        <h2 className="text-sm font-semibold text-neutral-900">一括設定</h2>
+        <p className="mt-0.5 text-xs text-neutral-500">新しく追加する絵文字に適用されます</p>
+      </div>
+
+      <div className="space-y-5 p-4">
+        <ToggleSwitch
+          checked={settings.aliasGeneration.enabled}
+          onCheckedChange={updateAliasGeneration}
+          label="エイリアスを自動生成"
+          description="ローマ字の名前からひらがなの別名を追加します。"
+        />
+
+        <div className="space-y-1.5">
+          <label htmlFor="common-category" className="block text-xs font-medium text-neutral-700">
             共通カテゴリ
           </label>
           <input
@@ -27,12 +44,12 @@ export function SettingsSidebar({ settings, onSettingsChange }: SettingsSidebarP
             value={settings.commonCategory}
             onChange={(e) => updateSettings({ commonCategory: e.target.value })}
             placeholder="例: ブルースリー"
-            className="w-full h-8 bg-white border border-gray-300 text-gray-800 text-xs px-2 focus:outline-none focus:border-blue-500"
+            className={cn(FIELD_STYLES, "h-9 px-3")}
           />
-        </section>
+        </div>
 
-        <section>
-          <label htmlFor="common-license" className="block text-xs font-medium text-gray-700 mb-1">
+        <div className="space-y-1.5">
+          <label htmlFor="common-license" className="block text-xs font-medium text-neutral-700">
             共通ライセンス
           </label>
           <textarea
@@ -41,13 +58,13 @@ export function SettingsSidebar({ settings, onSettingsChange }: SettingsSidebarP
             value={settings.commonLicense}
             onChange={(e) => updateSettings({ commonLicense: e.target.value })}
             placeholder="例: テスト"
-            className="w-full bg-white border border-gray-300 text-gray-800 text-xs p-2 focus:outline-none focus:border-blue-500 resize-none"
+            className={cn(FIELD_STYLES, "resize-y px-3 py-2 leading-relaxed")}
           />
-        </section>
-
-        <div className="text-[10px] text-gray-500 bg-gray-50 p-2 border border-gray-200">
-          <p>※ ここで入力した後にインポートしたファイルに自動的に適用されます。</p>
         </div>
+
+        <p className="rounded-md bg-neutral-50 px-3 py-2 text-[11px] leading-relaxed text-neutral-500">
+          ここで入力した内容は、以降にインポートするファイルへ自動的に適用されます。
+        </p>
       </div>
     </aside>
   );
