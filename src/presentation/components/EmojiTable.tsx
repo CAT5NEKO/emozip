@@ -1,5 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Download, LoaderCircle, RefreshCw, Trash2, X } from "lucide-react";
 import type { EmojiRecord } from "../../shared/types/emoji.ts";
+import { Button, buttonStyles } from "./ui/Button.tsx";
+import { Tooltip } from "./ui/Tooltip.tsx";
+import { cn } from "../lib/cn.ts";
+
+const INPUT_STYLES =
+  "h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-100";
 
 type AliasTagListProps = {
   aliases: string[];
@@ -43,14 +50,14 @@ function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
     onAliasesChange(aliases.filter((a) => a !== alias));
   };
 
-  const handleAddKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleAddKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
       addAlias();
     }
   };
 
-  const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
       finishEditing();
@@ -60,9 +67,12 @@ function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
   };
 
   return (
-    <div className="flex flex-wrap gap-1 items-center min-h-[24px] py-0.5">
+    <div className="flex min-h-8 flex-wrap items-center gap-1 rounded-md border border-neutral-200 bg-white px-1.5 py-1 focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100">
       {aliases.map((alias, index) => (
-        <div key={`${alias}-${index}`} className="flex items-center">
+        <span
+          key={`${alias}-${index}`}
+          className="inline-flex max-w-full items-center gap-0.5 rounded bg-neutral-100 py-0.5 pl-1.5 pr-1 text-[11px] text-neutral-700"
+        >
           {editingIndex === index ? (
             <input
               autoFocus
@@ -71,28 +81,29 @@ function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
               onChange={(e) => setEditValue(e.target.value)}
               onKeyDown={handleEditKeyDown}
               onBlur={finishEditing}
-              className="bg-white text-gray-800 text-xs px-1 py-0 border border-blue-500 outline-none w-[80px]"
+              className="h-5 w-20 rounded-sm border border-neutral-400 bg-white px-1 text-[11px] text-neutral-900 outline-none"
             />
           ) : (
-            <span
-              onClick={() => startEditing(index, alias)}
-              className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-1.5 py-0.5 border border-gray-300 cursor-pointer hover:bg-gray-200"
-            >
-              {alias}
+            <>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeAlias(alias);
-                }}
-                className="text-gray-400 hover:text-red-500 ml-0.5"
+                onClick={() => startEditing(index, alias)}
+                className="max-w-[140px] truncate text-left hover:text-neutral-900"
+                title={alias}
+              >
+                {alias}
+              </button>
+              <button
+                type="button"
+                onClick={() => removeAlias(alias)}
+                className="rounded p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700"
                 aria-label={`${alias}を削除`}
               >
-                ×
+                <X className="h-3 w-3" />
               </button>
-            </span>
+            </>
           )}
-        </div>
+        </span>
       ))}
       <input
         type="text"
@@ -101,7 +112,8 @@ function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
         onKeyDown={handleAddKeyDown}
         onBlur={addAlias}
         placeholder="追加..."
-        className="flex-1 min-w-[60px] h-5 bg-transparent text-gray-800 text-xs outline-none placeholder:text-gray-400"
+        aria-label="エイリアスを追加"
+        className="h-6 min-w-[64px] flex-1 bg-transparent px-1 text-xs text-neutral-900 outline-none placeholder:text-neutral-400"
       />
     </div>
   );
@@ -130,110 +142,147 @@ function EmojiTableRow({
     onRecordChange({ ...record, [field]: value });
   };
 
+  const cellStyles = "border-b border-neutral-100 px-2 py-2 align-middle";
+
   return (
-    <tr className="border-b border-gray-300 hover:bg-gray-50">
-      <td className="p-1 border-r border-gray-300 text-center">
+    <tr className="transition-colors hover:bg-neutral-50/70">
+      <td className={cn(cellStyles, "w-10 text-center")}>
         <input
           type="checkbox"
           checked={isSelected}
           onChange={(e) => onSelectionChange(record.id, e.target.checked)}
-          className="cursor-pointer"
+          aria-label={`${record.formattedName}を選択`}
+          className="h-4 w-4 cursor-pointer accent-neutral-900"
         />
       </td>
-      <td className="p-1 border-r border-gray-300">
-        <div className="w-8 h-8 flex items-center justify-center mx-auto">
+      <td className={cn(cellStyles, "w-14")}>
+        <div className="flex h-9 w-9 items-center justify-center rounded border border-neutral-200 bg-neutral-50 p-0.5">
           <img
             src={record.imagePreviewUrl}
             alt={record.formattedName}
-            className="w-full h-full object-contain"
+            className="h-full w-full object-contain"
           />
         </div>
       </td>
-      <td className="p-1 border-r border-gray-300 min-w-[150px]">
-        <div className="flex flex-col justify-center h-full">
-          <input
-            type="text"
-            value={record.formattedName}
-            onChange={(e) => updateField("formattedName", e.target.value)}
-            className="w-full h-6 bg-white border border-gray-300 text-gray-800 text-xs px-1.5 focus:outline-none focus:border-blue-500 font-mono"
-          />
-          <div
-            className="text-[9px] text-gray-500 leading-none mt-0.5 truncate"
-            title={record.fileName}
-          >
-            {record.fileName}
-          </div>
-        </div>
+      <td className={cn(cellStyles, "min-w-[160px]")}>
+        <input
+          type="text"
+          value={record.formattedName}
+          onChange={(e) => updateField("formattedName", e.target.value)}
+          aria-label="絵文字名"
+          className={cn(INPUT_STYLES, "font-mono")}
+        />
+        <p className="mt-1 truncate text-[10px] leading-none text-neutral-400" title={record.fileName}>
+          {record.fileName}
+        </p>
       </td>
-      <td className="p-1 border-r border-gray-300 min-w-[100px]">
-        <div className="flex flex-col justify-center h-full">
-          <input
-            type="text"
-            value={record.category}
-            onChange={(e) => updateField("category", e.target.value)}
-            className="w-full h-6 bg-white border border-gray-300 text-gray-800 text-xs px-1.5 focus:outline-none focus:border-blue-500"
-          />
-          <div className="h-[9px] mt-0.5"></div>
-        </div>
+      <td className={cn(cellStyles, "min-w-[120px]")}>
+        <input
+          type="text"
+          value={record.category}
+          onChange={(e) => updateField("category", e.target.value)}
+          aria-label="カテゴリ"
+          className={INPUT_STYLES}
+        />
       </td>
-      <td className="p-1 border-r border-gray-300 min-w-[100px]">
-        <div className="flex flex-col justify-center h-full">
-          <input
-            type="text"
-            value={record.license || ""}
-            onChange={(e) => updateField("license", e.target.value)}
-            className="w-full h-6 bg-white border border-gray-300 text-gray-800 text-xs px-1.5 focus:outline-none focus:border-blue-500"
-          />
-          <div className="h-[9px] mt-0.5"></div>
-        </div>
+      <td className={cn(cellStyles, "min-w-[120px]")}>
+        <input
+          type="text"
+          value={record.license || ""}
+          onChange={(e) => updateField("license", e.target.value)}
+          aria-label="ライセンス"
+          className={INPUT_STYLES}
+        />
       </td>
-      <td className="p-1 border-r border-gray-300 min-w-[150px]">
-        <div className="flex flex-col justify-center h-full">
-          <div className="bg-white border border-gray-300 px-1.5 focus-within:border-blue-500 min-h-[24px]">
-            <AliasTagList
-              aliases={record.aliases}
-              onAliasesChange={(aliases) => updateField("aliases", aliases)}
-            />
-          </div>
-          <div className="h-[9px] mt-0.5"></div>
-        </div>
+      <td className={cn(cellStyles, "min-w-[180px]")}>
+        <AliasTagList
+          aliases={record.aliases}
+          onAliasesChange={(aliases) => updateField("aliases", aliases)}
+        />
       </td>
-      <td className="p-1 border-r border-gray-300 text-center">
+      <td className={cn(cellStyles, "w-16 text-center")}>
         <input
           type="checkbox"
           checked={record.isSensitive}
           onChange={(e) => updateField("isSensitive", e.target.checked)}
-          className="cursor-pointer"
+          aria-label="センシティブ"
+          className="h-4 w-4 cursor-pointer accent-neutral-900"
         />
       </td>
-      <td className="p-1 border-r border-gray-300 text-center">
+      <td className={cn(cellStyles, "w-16 text-center")}>
         <input
           type="checkbox"
           checked={record.localOnly}
           onChange={(e) => updateField("localOnly", e.target.checked)}
-          className="cursor-pointer"
+          aria-label="ローカルのみ"
+          className="h-4 w-4 cursor-pointer accent-neutral-900"
         />
       </td>
-      <td className="p-1 text-center">
-        <div className="flex items-center justify-center gap-1">
-          <button
-            type="button"
-            onClick={() => onExportSingle(record)}
-            disabled={isExporting}
-            className="bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white text-[10px] px-2 py-0.5 whitespace-nowrap"
-          >
-            {isExporting ? "出力中" : "個別出力"}
-          </button>
-          <button
-            type="button"
-            onClick={() => onDeleteRecord(record.id)}
-            className="bg-red-100 hover:bg-red-200 text-red-600 text-[10px] px-2 py-0.5 whitespace-nowrap"
-          >
-            削除
-          </button>
+      <td className={cn(cellStyles, "w-24")}>
+        <div className="flex items-center justify-end gap-0.5">
+          <Tooltip label="個別にエクスポート">
+            <button
+              type="button"
+              onClick={() => onExportSingle(record)}
+              disabled={isExporting}
+              aria-label="個別にエクスポート"
+              className={buttonStyles({
+                variant: "ghost",
+                size: "icon",
+                className: "text-neutral-500",
+              })}
+            >
+              {isExporting ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+            </button>
+          </Tooltip>
+          <Tooltip label="削除">
+            <button
+              type="button"
+              onClick={() => onDeleteRecord(record.id)}
+              aria-label="削除"
+              className={buttonStyles({
+                variant: "ghost",
+                size: "icon",
+                className: "text-neutral-500 hover:bg-red-50 hover:text-red-600",
+              })}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </Tooltip>
         </div>
       </td>
     </tr>
+  );
+}
+
+type SelectAllCheckboxProps = {
+  checked: boolean;
+  indeterminate: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+function SelectAllCheckbox({ checked, indeterminate, onChange }: SelectAllCheckboxProps) {
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+      aria-label="すべて選択"
+      className="h-4 w-4 cursor-pointer accent-neutral-900"
+    />
   );
 }
 
@@ -251,6 +300,9 @@ type EmojiTableProps = {
   onRetryAliases: () => void;
 };
 
+const HEADER_CELL_STYLES =
+  "sticky top-0 z-10 border-b border-neutral-200 bg-neutral-50 px-2 py-2 text-left text-xs font-medium text-neutral-500";
+
 export function EmojiTable({
   records,
   selectedIds,
@@ -265,66 +317,64 @@ export function EmojiTable({
   onRetryAliases,
 }: EmojiTableProps) {
   const allSelected = records.length > 0 && selectedIds.size === records.length;
+  const someSelected = selectedIds.size > 0 && !allSelected;
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      <div className="flex items-center justify-between p-2 border-b border-gray-300 bg-gray-100">
-        <div className="text-sm font-bold text-gray-800">絵文字データ ({records.length}件)</div>
-        <div className="flex items-center gap-2">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-sm font-semibold text-neutral-900">絵文字データ</h2>
+          <span className="text-xs tabular-nums text-neutral-500">{records.length}件</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {aliasGenerationEnabled && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onRetryAliases}
               disabled={selectedIds.size === 0}
-              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs px-3 py-1 font-bold"
             >
-              エイリアス再生成 ({selectedIds.size})
-            </button>
+              <RefreshCw className="h-3.5 w-3.5" />
+              エイリアス再生成
+              <span className="tabular-nums text-neutral-500">({selectedIds.size})</span>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={onExportSelected}
             disabled={selectedIds.size === 0}
-            className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs px-3 py-1 font-bold"
           >
-            一括エクスポート ({selectedIds.size})
-          </button>
+            <Download className="h-3.5 w-3.5" />
+            一括エクスポート
+            <span className="tabular-nums text-white/70">({selectedIds.size})</span>
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-auto">
-        <table className="w-full text-sm border-collapse">
+      <div className="min-h-0 flex-1 overflow-auto">
+        <table className="w-full min-w-[900px] border-separate border-spacing-0 text-sm">
           <thead>
-            <tr className="bg-gray-200 border-b border-gray-300">
-              <th className="p-1 border-r border-gray-300 w-8">
-                <input
-                  type="checkbox"
+            <tr>
+              <th className={cn(HEADER_CELL_STYLES, "w-10 text-center")}>
+                <SelectAllCheckbox
                   checked={allSelected}
-                  onChange={(e) => onSelectAll(e.target.checked)}
+                  indeterminate={someSelected}
+                  onChange={onSelectAll}
                 />
               </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 w-12">
-                画像
+              <th className={cn(HEADER_CELL_STYLES, "w-14 text-center")}>画像</th>
+              <th className={cn(HEADER_CELL_STYLES, "min-w-[160px]")}>名前</th>
+              <th className={cn(HEADER_CELL_STYLES, "min-w-[120px]")}>カテゴリ</th>
+              <th className={cn(HEADER_CELL_STYLES, "min-w-[120px]")}>ライセンス</th>
+              <th className={cn(HEADER_CELL_STYLES, "min-w-[180px]")}>エイリアス</th>
+              <th className={cn(HEADER_CELL_STYLES, "w-16 text-center")}>
+                <span title="センシティブ">センシ</span>
               </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 text-left">
-                名前
+              <th className={cn(HEADER_CELL_STYLES, "w-16 text-center")}>
+                <span title="ローカルのみ">ローカル</span>
               </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 text-left">
-                カテゴリ
-              </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 text-left">
-                ライセンス
-              </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 text-left">
-                エイリアス
-              </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 w-12">
-                センシ
-              </th>
-              <th className="p-1 border-r border-gray-300 text-xs font-normal text-gray-700 w-16">
-                ローカル
-              </th>
-              <th className="p-1 text-xs font-normal text-gray-700 w-24">操作</th>
+              <th className={cn(HEADER_CELL_STYLES, "w-24 text-right")}>操作</th>
             </tr>
           </thead>
           <tbody>
