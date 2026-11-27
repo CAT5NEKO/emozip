@@ -1,7 +1,10 @@
 import { useState, useMemo } from "react";
+import { FileImage, LoaderCircle, RotateCcw } from "lucide-react";
 import { DropZone } from "../components/DropZone.tsx";
 import { EmojiTable } from "../components/EmojiTable.tsx";
 import { SettingsSidebar } from "../components/SettingsSidebar.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog.tsx";
 import {
   buildEmojiRecordsFromFiles,
   revokeEmojiRecordPreviewUrl,
@@ -28,6 +31,7 @@ export function App() {
   const [exportingIds, setExportingIds] = useState<Set<string>>(new Set());
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
+  const [isResetOpen, setIsResetOpen] = useState(false);
 
   const zipDriver = useMemo(() => new JsZipDriver(), []);
 
@@ -132,57 +136,57 @@ export function App() {
     if (records.length === 0) {
       return;
     }
-    if (!window.confirm("データをすべて消去して初期化しますか？")) {
-      return;
-    }
     records.forEach(revokeEmojiRecordPreviewUrl);
     setRecords([]);
     setSelectedIds(new Set());
+    setExportingIds(new Set());
     setSettings(DEFAULT_SETTINGS);
+    setIsResetOpen(false);
   };
 
   return (
-    <div className="min-h-screen bg-white text-black font-sans flex flex-col">
-      <header className="bg-gray-100 border-b border-gray-300 p-3 flex items-center justify-between sticky top-0 z-10">
-        <h1
-          className="text-lg font-bold text-gray-800 tracking-tight cursor-pointer hover:opacity-70 transition-opacity"
-          onClick={handleReset}
-          title="クリックして初期化"
-        >
-          EmoZip
-        </h1>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <label htmlFor="alias-toggle-header" className="text-xs font-medium text-gray-700">
-              エイリアス自動生成(ローマ字のみサポート)
-            </label>
-            <input
-              id="alias-toggle-header"
-              type="checkbox"
-              checked={settings.aliasGeneration.enabled}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  aliasGeneration: { ...settings.aliasGeneration, enabled: e.target.checked },
-                })
-              }
-              className="w-4 h-4 cursor-pointer"
-            />
+    <div className="flex min-h-dvh flex-col bg-neutral-50 text-neutral-900 xl:h-dvh xl:overflow-hidden">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex h-14 w-full max-w-[1680px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="shrink-0 text-sm font-semibold tracking-tight text-neutral-900">
+              EmoZip
+            </h1>
+            <span className="hidden h-3.5 w-px shrink-0 bg-neutral-200 sm:block" />
+            <p className="hidden truncate text-xs text-neutral-500 sm:block">
+              Misskey 絵文字 ZIP 生成
+            </p>
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsResetOpen(true)}
+            disabled={records.length === 0}
+            aria-label="すべてのデータを初期化"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">初期化</span>
+          </Button>
         </div>
       </header>
 
-      <main className="flex-1 flex gap-4 w-full p-4">
-        <div className="flex-1 min-w-0 flex flex-col gap-4">
-          <section className="bg-white border border-gray-300 p-2 shrink-0">
+      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-4 p-4 sm:p-6 xl:min-h-0 xl:flex-row xl:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 xl:min-h-0">
+          <section className="shrink-0">
             {isLoadingFiles && (
-              <div className="text-center text-sm text-gray-600 mb-2">ファイルを読み込み中...</div>
+              <div
+                role="status"
+                className="mb-2 flex items-center gap-2 text-xs text-neutral-500"
+              >
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                ファイルを読み込み中...
+              </div>
             )}
             <DropZone onFilesDropped={handleFilesDropped} />
           </section>
 
-          {records.length > 0 && (
-            <section className="flex-1 bg-white border border-gray-300 flex flex-col">
+          {records.length > 0 ? (
+            <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white">
               <EmojiTable
                 records={records}
                 selectedIds={selectedIds}
@@ -197,17 +201,30 @@ export function App() {
                 onRetryAliases={handleRetryAliases}
               />
             </section>
-          )}
-
-          {records.length === 0 && !isLoadingFiles && (
-            <div className="text-center py-8 text-gray-500 border border-gray-300 bg-gray-50 flex-1 flex flex-col justify-center">
-              <p className="text-sm">画像ファイルを取り込んでください</p>
-            </div>
+          ) : (
+            !isLoadingFiles && (
+              <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-200 bg-white px-6 py-12 text-center">
+                <FileImage className="h-6 w-6 text-neutral-300" />
+                <p className="mt-3 text-sm font-medium text-neutral-700">まだ画像がありません</p>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+                  上のエリアに画像ファイルまたはフォルダをドロップしてください。
+                </p>
+              </div>
+            )
           )}
         </div>
 
         <SettingsSidebar settings={settings} onSettingsChange={setSettings} />
       </main>
+
+      <ConfirmDialog
+        open={isResetOpen}
+        onOpenChange={setIsResetOpen}
+        title="すべてのデータを初期化しますか？"
+        description="取り込んだ画像、編集内容、設定はすべて削除されます。この操作は取り消せません。"
+        confirmLabel="初期化する"
+        onConfirm={handleReset}
+      />
     </div>
   );
 }
