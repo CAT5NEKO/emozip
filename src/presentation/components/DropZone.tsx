@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type InputHTMLAttributes } from "react";
-import { FolderOpen, ImagePlus, Upload } from "lucide-react";
+import { ChevronDown, FolderOpen, ImagePlus, Upload } from "lucide-react";
 import { Button } from "./ui/Button.tsx";
 import { cn } from "../lib/cn.ts";
 
@@ -59,6 +59,7 @@ async function collectFilesFromEntry(entry: FileSystemEntry, files: File[]): Pro
 
 export function DropZone({ onFilesDropped }: DropZoneProps) {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
 
@@ -97,6 +98,7 @@ export function DropZone({ onFilesDropped }: DropZoneProps) {
 
     if (files.length > 0) {
       onFilesDropped(files);
+      setIsCollapsed(true);
     }
   };
 
@@ -107,6 +109,7 @@ export function DropZone({ onFilesDropped }: DropZoneProps) {
     const files = Array.from(event.target.files).filter(isAcceptedFileType);
     if (files.length > 0) {
       onFilesDropped(files);
+      setIsCollapsed(true);
     }
     event.target.value = "";
   };
@@ -117,36 +120,72 @@ export function DropZone({ onFilesDropped }: DropZoneProps) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "rounded-lg border border-dashed bg-white p-4 transition-colors sm:p-5",
+        "rounded-lg border bg-white transition-colors",
         isDraggingOver
-          ? "border-neutral-900 bg-neutral-50"
-          : "border-neutral-300 hover:border-neutral-400",
+          ? "border-neutral-900"
+          : isCollapsed
+            ? "border-neutral-200 hover:border-neutral-300"
+            : "border-neutral-300",
       )}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-500 sm:flex">
-            <Upload className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => setIsCollapsed((prev) => !prev)}
+        aria-expanded={!isCollapsed}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+      >
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+            Step 2
           </span>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-neutral-900">
-              画像ファイルまたはフォルダをドロップ
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-neutral-500">
-              対応形式: PNG, GIF, WebP, JPEG, APNG, SVG
-            </p>
-          </div>
-        </div>
+          <span className="text-sm font-medium text-neutral-900">画像を追加</span>
+        </span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-300",
+            !isCollapsed && "rotate-180",
+          )}
+        />
+      </button>
 
-        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
-            <ImagePlus className="h-3.5 w-3.5" />
-            ファイルを選択
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => folderInputRef.current?.click()}>
-            <FolderOpen className="h-3.5 w-3.5" />
-            フォルダを選択
-          </Button>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 ease-in-out",
+          isCollapsed ? "[grid-template-rows:0fr]" : "[grid-template-rows:1fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="border-t border-neutral-100 px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
+            <div className="flex flex-col items-center text-center">
+              <Upload className="h-6 w-6 text-neutral-400" />
+              <p className="mt-2 text-sm font-medium text-neutral-900">
+                ここに画像ファイルをドロップ
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+                フォルダをドロップすると、中の画像もまとめて追加されます
+              </p>
+              <p className="mt-0.5 text-[11px] text-neutral-400">
+                PNG / GIF / WebP / JPEG / APNG / SVG
+              </p>
+            </div>
+
+            <div className="mx-auto mt-4 flex max-w-xs items-center gap-3">
+              <span className="h-px flex-1 bg-neutral-200" />
+              <span className="text-[11px] text-neutral-400">または</span>
+              <span className="h-px flex-1 bg-neutral-200" />
+            </div>
+
+            <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+              <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                <ImagePlus className="h-3.5 w-3.5" />
+                ファイルを選択
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => folderInputRef.current?.click()}>
+                <FolderOpen className="h-3.5 w-3.5" />
+                フォルダを選択
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
 
