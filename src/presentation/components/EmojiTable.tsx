@@ -142,26 +142,30 @@ function EmojiTableRow({
     onRecordChange({ ...record, [field]: value });
   };
 
-  const cellStyles = "border-b border-neutral-100 px-2 py-2 align-middle";
+  const cellStyles = "border-b border-neutral-100 px-2 py-2 align-top";
 
   return (
     <tr className="transition-colors hover:bg-neutral-50/70">
       <td className={cn(cellStyles, "w-10 text-center")}>
-        <input
-          type="checkbox"
-          checked={isSelected}
-          onChange={(e) => onSelectionChange(record.id, e.target.checked)}
-          aria-label={`${record.formattedName}を選択`}
-          className="h-4 w-4 cursor-pointer accent-neutral-900"
-        />
+        <div className="flex h-8 items-center justify-center">
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={(e) => onSelectionChange(record.id, e.target.checked)}
+            aria-label={`${record.formattedName}を選択`}
+            className="h-4 w-4 cursor-pointer accent-neutral-900"
+          />
+        </div>
       </td>
       <td className={cn(cellStyles, "w-14")}>
-        <div className="flex h-9 w-9 items-center justify-center rounded border border-neutral-200 bg-neutral-50 p-0.5">
-          <img
-            src={record.imagePreviewUrl}
-            alt={record.formattedName}
-            className="h-full w-full object-contain"
-          />
+        <div className="flex h-8 items-center">
+          <div className="flex h-8 w-8 items-center justify-center rounded border border-neutral-200 bg-neutral-50 p-0.5">
+            <img
+              src={record.imagePreviewUrl}
+              alt={record.formattedName}
+              className="h-full w-full object-contain"
+            />
+          </div>
         </div>
       </td>
       <td className={cn(cellStyles, "min-w-[160px]")}>
@@ -201,25 +205,29 @@ function EmojiTableRow({
         />
       </td>
       <td className={cn(cellStyles, "w-16 text-center")}>
-        <input
-          type="checkbox"
-          checked={record.isSensitive}
-          onChange={(e) => updateField("isSensitive", e.target.checked)}
-          aria-label="センシティブ"
-          className="h-4 w-4 cursor-pointer accent-neutral-900"
-        />
+        <div className="flex h-8 items-center justify-center">
+          <input
+            type="checkbox"
+            checked={record.isSensitive}
+            onChange={(e) => updateField("isSensitive", e.target.checked)}
+            aria-label="センシティブ"
+            className="h-4 w-4 cursor-pointer accent-neutral-900"
+          />
+        </div>
       </td>
       <td className={cn(cellStyles, "w-16 text-center")}>
-        <input
-          type="checkbox"
-          checked={record.localOnly}
-          onChange={(e) => updateField("localOnly", e.target.checked)}
-          aria-label="ローカルのみ"
-          className="h-4 w-4 cursor-pointer accent-neutral-900"
-        />
+        <div className="flex h-8 items-center justify-center">
+          <input
+            type="checkbox"
+            checked={record.localOnly}
+            onChange={(e) => updateField("localOnly", e.target.checked)}
+            aria-label="ローカルのみ"
+            className="h-4 w-4 cursor-pointer accent-neutral-900"
+          />
+        </div>
       </td>
       <td className={cn(cellStyles, "w-24")}>
-        <div className="flex items-center justify-end gap-0.5">
+        <div className="flex h-8 items-center justify-end gap-0.5">
           <Tooltip label="個別にエクスポート">
             <button
               type="button"
@@ -323,6 +331,9 @@ export function EmojiTable({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
         <div className="flex items-baseline gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+            Step 3
+          </span>
           <h2 className="text-sm font-semibold text-neutral-900">絵文字データ</h2>
           <span className="text-xs tabular-nums text-neutral-500">{records.length}件</span>
         </div>
