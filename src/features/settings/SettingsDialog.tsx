@@ -11,6 +11,10 @@ type SettingsDialogProps = {
   onOpenChange: (open: boolean) => void;
   settings: AppSettings;
   onSettingsChange: (settings: AppSettings) => void;
+  selectedCount: number;
+  onApply: () => void;
+  onReset: () => void;
+  resetDisabled: boolean;
 };
 
 export const SettingsDialog = memo(function SettingsDialog({
@@ -18,6 +22,10 @@ export const SettingsDialog = memo(function SettingsDialog({
   onOpenChange,
   settings,
   onSettingsChange,
+  selectedCount,
+  onApply,
+  onReset,
+  resetDisabled,
 }: SettingsDialogProps) {
   const id = useId();
   const service = useMachine(dialog.machine, {
@@ -40,38 +48,34 @@ export const SettingsDialog = memo(function SettingsDialog({
       >
         <div
           {...api.getContentProps()}
-          className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-xl border border-neutral-200 bg-white p-5 shadow-lg focus:outline-none sm:rounded-lg"
+          className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-sm border border-neutral-200 bg-white p-4 focus:outline-none sm:rounded-sm"
         >
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                Step 1
-              </p>
-              <h2
-                {...api.getTitleProps()}
-                className="mt-1 text-base font-semibold text-neutral-900"
-              >
+              <h2 {...api.getTitleProps()} className="text-base font-semibold text-neutral-900">
                 一括設定
               </h2>
               <p
                 {...api.getDescriptionProps()}
                 className="mt-1 text-xs leading-relaxed text-neutral-500"
               >
-                新しく追加する絵文字に適用されます。
+                共通カテゴリ・ライセンス・エイリアスを設定します。
               </p>
             </div>
-            <Button
-              {...api.getCloseTriggerProps()}
-              variant="ghost"
-              size="icon"
-              aria-label="閉じる"
-            >
+            <Button {...api.getCloseTriggerProps()} variant="ghost" size="icon" aria-label="閉じる">
               <X className="h-4 w-4" />
             </Button>
           </div>
 
-          <div className="mt-5">
-            <SettingsForm settings={settings} onSettingsChange={onSettingsChange} />
+          <div className="mt-4">
+            <SettingsForm
+              settings={settings}
+              onSettingsChange={onSettingsChange}
+              selectedCount={selectedCount}
+              onApply={onApply}
+              onReset={onReset}
+              resetDisabled={resetDisabled}
+            />
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Download, RefreshCw } from "lucide-react";
 import type { EmojiRecord } from "../../shared/emoji/types.ts";
+import type { EmojiNameError } from "../../shared/emoji/validate.ts";
 import { Button } from "../../shared/ui/Button.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { EmojiRow } from "./EmojiRow.tsx";
@@ -9,23 +9,23 @@ export type EmojiListProps = {
   records: EmojiRecord[];
   selectedIds: Set<string>;
   exportingIds: Set<string>;
-  aliasGenerationEnabled: boolean;
+  nameErrors: Map<string, EmojiNameError>;
   onSelectionChange: (id: string, selected: boolean) => void;
   onSelectAll: (selected: boolean) => void;
   onRecordChange: (updated: EmojiRecord) => void;
   onDeleteRecord: (id: string) => void;
   onExportSingle: (record: EmojiRecord) => void;
   onExportSelected: () => void;
-  onRetryAliases: () => void;
 };
 
 export type EmojiListPresenterProps = EmojiListProps & {
   allSelected: boolean;
   someSelected: boolean;
+  selectedHasError: boolean;
 };
 
 const HEADER_CELL_STYLES =
-  "sticky top-0 z-10 border-b border-neutral-200 bg-neutral-50 px-2 py-2 text-left text-xs font-medium text-neutral-500";
+  "sticky top-0 z-10 border-b border-neutral-200 bg-neutral-50 px-2 py-1.5 text-left text-xs font-medium text-neutral-500";
 
 function SelectAllCheckbox({
   checked,
@@ -60,47 +60,41 @@ export function EmojiListPresenter({
   records,
   selectedIds,
   exportingIds,
-  aliasGenerationEnabled,
+  nameErrors,
   allSelected,
   someSelected,
+  selectedHasError,
   onSelectionChange,
   onSelectAll,
   onRecordChange,
   onDeleteRecord,
   onExportSingle,
   onExportSelected,
-  onRetryAliases,
 }: EmojiListPresenterProps) {
+  const errorCount = nameErrors.size;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2">
         <div className="flex items-baseline gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-            Step 3
-          </span>
           <h2 className="text-sm font-semibold text-neutral-900">絵文字データ</h2>
           <span className="text-xs tabular-nums text-neutral-500">{records.length}件</span>
+          {errorCount > 0 && (
+            <span className="text-xs font-medium tabular-nums text-red-600">
+              エラー: {errorCount}件
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {aliasGenerationEnabled && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={onRetryAliases}
-              disabled={selectedIds.size === 0}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              エイリアス再生成
-              <span className="tabular-nums text-neutral-500">({selectedIds.size})</span>
-            </Button>
+          {selectedHasError && (
+            <span className="text-xs font-medium text-red-600">選択中にエラーがあります</span>
           )}
           <Button
             variant="primary"
             size="sm"
             onClick={onExportSelected}
-            disabled={selectedIds.size === 0}
+            disabled={selectedIds.size === 0 || selectedHasError}
           >
-            <Download className="h-3.5 w-3.5" />
             一括エクスポート
             <span className="tabular-nums text-white/70">({selectedIds.size})</span>
           </Button>
@@ -139,6 +133,7 @@ export function EmojiListPresenter({
                 record={record}
                 isSelected={selectedIds.has(record.id)}
                 isExporting={exportingIds.has(record.id)}
+                nameError={nameErrors.get(record.id)}
                 onSelectionChange={onSelectionChange}
                 onRecordChange={onRecordChange}
                 onDeleteRecord={onDeleteRecord}

@@ -1,20 +1,28 @@
 import { memo } from "react";
 import { Download, LoaderCircle, Trash2 } from "lucide-react";
 import type { EmojiRecord } from "../../shared/emoji/types.ts";
+import type { EmojiNameError } from "../../shared/emoji/validate.ts";
 import { buttonStyles } from "../../shared/ui/Button.tsx";
 import { Tooltip } from "../../shared/ui/Tooltip.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { AliasTagList } from "./AliasTagList.tsx";
 
 const INPUT_STYLES =
-  "h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-100";
+  "h-7 w-full rounded-sm border border-neutral-200 bg-white px-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-100";
 
-const CELL_STYLES = "border-b border-neutral-100 px-2 py-2 align-top";
+const CELL_STYLES = "border-b border-neutral-100 px-2 py-1.5 align-top";
+
+const NAME_ERROR_MESSAGES: Record<EmojiNameError, string> = {
+  empty: "名前を入力してください",
+  "invalid-chars": "使用できない文字が含まれています",
+  duplicate: "名前が重複しています",
+};
 
 type EmojiRowProps = {
   record: EmojiRecord;
   isSelected: boolean;
   isExporting: boolean;
+  nameError?: EmojiNameError;
   onSelectionChange: (id: string, selected: boolean) => void;
   onRecordChange: (updated: EmojiRecord) => void;
   onDeleteRecord: (id: string) => void;
@@ -25,6 +33,7 @@ export const EmojiRow = memo(function EmojiRow({
   record,
   isSelected,
   isExporting,
+  nameError,
   onSelectionChange,
   onRecordChange,
   onDeleteRecord,
@@ -34,10 +43,13 @@ export const EmojiRow = memo(function EmojiRow({
     onRecordChange({ ...record, [field]: value });
   };
 
+  const exportDisabled = nameError === "empty" || nameError === "invalid-chars";
+  const nameErrorMessage = nameError ? NAME_ERROR_MESSAGES[nameError] : null;
+
   return (
     <tr className="transition-colors hover:bg-neutral-50/70">
       <td className={cn(CELL_STYLES, "w-10 text-center")}>
-        <div className="flex h-8 items-center justify-center">
+        <div className="flex h-7 items-center justify-center">
           <input
             type="checkbox"
             checked={isSelected}
@@ -48,8 +60,8 @@ export const EmojiRow = memo(function EmojiRow({
         </div>
       </td>
       <td className={cn(CELL_STYLES, "w-14")}>
-        <div className="flex h-8 items-center">
-          <div className="flex h-8 w-8 items-center justify-center rounded border border-neutral-200 bg-neutral-50 p-0.5">
+        <div className="flex h-7 items-center">
+          <div className="flex h-7 w-7 items-center justify-center rounded-sm border border-neutral-200 bg-neutral-50 p-0.5">
             <img
               src={record.imagePreviewUrl}
               alt={record.emojiName}
@@ -64,9 +76,20 @@ export const EmojiRow = memo(function EmojiRow({
           value={record.emojiName}
           onChange={(event) => updateField("emojiName", event.target.value)}
           aria-label="絵文字名"
-          className={cn(INPUT_STYLES, "font-mono")}
+          aria-invalid={nameError ? true : undefined}
+          className={cn(
+            INPUT_STYLES,
+            "font-mono",
+            nameError && "border-red-500 bg-red-50/40 focus:border-red-500 focus:ring-red-100",
+          )}
         />
-        <p className="mt-1 truncate text-[10px] leading-none text-neutral-400" title={record.fileName}>
+        {nameErrorMessage && (
+          <p className="mt-1 text-[10px] leading-tight text-red-600">{nameErrorMessage}</p>
+        )}
+        <p
+          className="mt-1 truncate text-[10px] leading-none text-neutral-400"
+          title={record.fileName}
+        >
           {record.fileName}
         </p>
       </td>
@@ -95,7 +118,7 @@ export const EmojiRow = memo(function EmojiRow({
         />
       </td>
       <td className={cn(CELL_STYLES, "w-16 text-center")}>
-        <div className="flex h-8 items-center justify-center">
+        <div className="flex h-7 items-center justify-center">
           <input
             type="checkbox"
             checked={record.isSensitive}
@@ -106,7 +129,7 @@ export const EmojiRow = memo(function EmojiRow({
         </div>
       </td>
       <td className={cn(CELL_STYLES, "w-16 text-center")}>
-        <div className="flex h-8 items-center justify-center">
+        <div className="flex h-7 items-center justify-center">
           <input
             type="checkbox"
             checked={record.localOnly}
@@ -117,12 +140,12 @@ export const EmojiRow = memo(function EmojiRow({
         </div>
       </td>
       <td className={cn(CELL_STYLES, "w-24")}>
-        <div className="flex h-8 items-center justify-end gap-0.5">
-          <Tooltip label="個別にエクスポート">
+        <div className="flex h-7 items-center justify-end gap-0.5">
+          <Tooltip label={exportDisabled ? "名前のエラーを修正してください" : "個別にエクスポート"}>
             <button
               type="button"
               onClick={() => onExportSingle(record)}
-              disabled={isExporting}
+              disabled={isExporting || exportDisabled}
               aria-label="個別にエクスポート"
               className={buttonStyles({
                 variant: "ghost",

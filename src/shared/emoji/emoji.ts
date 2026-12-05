@@ -28,6 +28,10 @@ export function buildEmojiNameFromFile(file: File): string {
   return formatEmojiName(repairMojibake(stripFileExtension(file.name)));
 }
 
+export function mergeAliases(existing: string[], generated: string[]): string[] {
+  return Array.from(new Set([...existing, ...generated]));
+}
+
 export function generateAliases(name: string, settings: AliasGenerationSettings): string[] {
   if (!settings.enabled) {
     return [];
