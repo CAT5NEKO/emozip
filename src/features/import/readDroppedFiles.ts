@@ -34,12 +34,18 @@ async function collectFiles(entry: FileSystemEntry, files: File[]): Promise<void
 
   if (entry.isDirectory) {
     const reader = (entry as FileSystemDirectoryEntry).createReader();
-    await new Promise<void>((resolve) => {
-      reader.readEntries(async (entries) => {
-        await Promise.all(entries.map((child) => collectFiles(child, files)));
-        resolve();
+    while (true) {
+      const entries = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+        reader.readEntries(
+          (batch) => resolve(batch),
+          (error) => reject(error),
+        );
       });
-    });
+      if (entries.length === 0) {
+        break;
+      }
+      await Promise.all(entries.map((child) => collectFiles(child, files)));
+    }
   }
 }
 
