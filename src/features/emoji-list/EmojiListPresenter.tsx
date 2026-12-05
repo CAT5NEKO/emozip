@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ArrowUpDown } from "lucide-react";
 import type { EmojiRecord } from "../../shared/emoji/types.ts";
 import type { EmojiNameError } from "../../shared/emoji/validate.ts";
 import { Button } from "../../shared/ui/Button.tsx";
@@ -105,10 +106,11 @@ export function EmojiListPresenter({
             <button
               type="button"
               onClick={jumpToNextError}
-              title="次のエラーへ移動"
-              className="rounded-sm text-xs font-medium tabular-nums text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              title="エラー行を順に移動"
+              className="inline-flex items-center gap-1 rounded-sm text-xs font-medium tabular-nums text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
-              エラー: {errorCount}件 ↓
+              エラー: {errorCount}件
+              <ArrowUpDown className="h-3 w-3" />
             </button>
           )}
         </div>
