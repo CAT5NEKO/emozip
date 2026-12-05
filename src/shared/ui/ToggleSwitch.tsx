@@ -43,7 +43,9 @@ export function ToggleSwitch({
           {label}
         </span>
         {description && (
-          <span className="mt-0.5 block text-xs leading-relaxed text-neutral-500">{description}</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-neutral-500">
+            {description}
+          </span>
         )}
       </span>
       <span
@@ -53,7 +55,7 @@ export function ToggleSwitch({
         <input {...api.getHiddenInputProps()} />
         <span
           {...api.getThumbProps()}
-          className="h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-4"
+          className="h-4 w-4 translate-x-0.5 rounded-full bg-white transition-transform data-[state=checked]:translate-x-4"
         />
       </span>
     </label>

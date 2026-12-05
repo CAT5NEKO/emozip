@@ -5,7 +5,7 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerSolid
 type ButtonSize = "sm" | "md" | "icon";
 
 const BASE_STYLES =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40";
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary: "bg-neutral-900 text-white hover:bg-neutral-800",
@@ -16,9 +16,9 @@ const VARIANT_STYLES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-xs",
-  md: "h-9 px-3.5 text-sm",
-  icon: "h-8 w-8",
+  sm: "h-7 px-2.5 text-xs",
+  md: "h-8 px-3 text-sm",
+  icon: "h-7 w-7",
 };
 
 type ButtonStyleOptions = {

@@ -26,7 +26,7 @@ export function Tooltip({ label, children, placement = "top" }: TooltipProps) {
           <div {...api.getPositionerProps()} className="z-50">
             <div
               {...api.getContentProps()}
-              className="max-w-56 rounded-md bg-neutral-900 px-2 py-1 text-xs font-medium leading-snug text-white shadow-sm"
+              className="max-w-56 rounded-sm bg-neutral-900 px-2 py-1 text-xs font-medium leading-snug text-white"
             >
               {label}
             </div>
