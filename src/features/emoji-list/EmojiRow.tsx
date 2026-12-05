@@ -47,7 +47,10 @@ export const EmojiRow = memo(function EmojiRow({
   const nameErrorMessage = nameError ? NAME_ERROR_MESSAGES[nameError] : null;
 
   return (
-    <tr className="transition-colors hover:bg-neutral-50/70">
+    <tr
+      data-name-error={nameError ? "true" : undefined}
+      className="transition-colors hover:bg-neutral-50/70"
+    >
       <td className={cn(CELL_STYLES, "w-10 text-center")}>
         <div className="flex h-7 items-center justify-center">
           <input

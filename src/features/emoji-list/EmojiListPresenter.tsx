@@ -72,6 +72,28 @@ export function EmojiListPresenter({
   onExportSelected,
 }: EmojiListPresenterProps) {
   const errorCount = nameErrors.size;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const errorCursorRef = useRef(0);
+
+  const jumpToNextError = () => {
+    const container = scrollRef.current;
+    if (!container) {
+      return;
+    }
+    const rows = Array.from(
+      container.querySelectorAll<HTMLTableRowElement>('tr[data-name-error="true"]'),
+    );
+    if (rows.length === 0) {
+      return;
+    }
+    const index = errorCursorRef.current % rows.length;
+    const row = rows[index];
+    errorCursorRef.current = (index + 1) % rows.length;
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    const input = row.querySelector<HTMLInputElement>('input[aria-label="絵文字名"]');
+    input?.focus({ preventScroll: true });
+    input?.select();
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -80,9 +102,14 @@ export function EmojiListPresenter({
           <h2 className="text-sm font-semibold text-neutral-900">絵文字データ</h2>
           <span className="text-xs tabular-nums text-neutral-500">{records.length}件</span>
           {errorCount > 0 && (
-            <span className="text-xs font-medium tabular-nums text-red-600">
-              エラー: {errorCount}件
-            </span>
+            <button
+              type="button"
+              onClick={jumpToNextError}
+              title="次のエラーへ移動"
+              className="rounded-sm text-xs font-medium tabular-nums text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+            >
+              エラー: {errorCount}件 ↓
+            </button>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -101,7 +128,7 @@ export function EmojiListPresenter({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[900px] border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
