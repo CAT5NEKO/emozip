@@ -62,11 +62,11 @@ export function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
   };
 
   return (
-    <div className="flex min-h-8 flex-wrap items-center gap-1 rounded-md border border-neutral-200 bg-white px-1.5 py-1 focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100">
+    <div className="flex min-h-7 flex-wrap items-center gap-1 rounded-sm border border-neutral-200 bg-white px-1.5 py-1 focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100">
       {aliases.map((alias, index) => (
         <span
           key={`${alias}-${index}`}
-          className="inline-flex max-w-full items-center gap-0.5 rounded bg-neutral-100 py-0.5 pl-1.5 pr-1 text-[11px] text-neutral-700"
+          className="inline-flex max-w-full items-center gap-0.5 rounded-sm bg-neutral-100 py-0.5 pl-1.5 pr-1 text-[11px] text-neutral-700"
         >
           {editingIndex === index ? (
             <input
@@ -91,7 +91,7 @@ export function AliasTagList({ aliases, onAliasesChange }: AliasTagListProps) {
               <button
                 type="button"
                 onClick={() => removeAlias(alias)}
-                className="rounded p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700"
+                className="rounded-sm p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700"
                 aria-label={`${alias}を削除`}
               >
                 <X className="h-3 w-3" />
