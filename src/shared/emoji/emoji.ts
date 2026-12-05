@@ -1,10 +1,6 @@
 import { toHiragana, isRomaji, toRomaji } from "wanakana";
-import type {
-  AliasGenerationSettings,
-  AppSettings,
-  EmojiRecord,
-  MetaJsonEmoji,
-} from "./types.ts";
+import { repairMojibake } from "./mojibake.ts";
+import type { AliasGenerationSettings, AppSettings, EmojiRecord, MetaJsonEmoji } from "./types.ts";
 
 const ALLOWED_CHAR_PATTERN = /[^a-z0-9_]/g;
 const MULTIPLE_UNDERSCORE_PATTERN = /_+/g;
@@ -29,7 +25,7 @@ export function formatEmojiName(rawName: string): string {
 }
 
 export function buildEmojiNameFromFile(file: File): string {
-  return formatEmojiName(stripFileExtension(file.name));
+  return formatEmojiName(repairMojibake(stripFileExtension(file.name)));
 }
 
 export function generateAliases(name: string, settings: AliasGenerationSettings): string[] {
